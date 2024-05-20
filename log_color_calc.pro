@@ -23,6 +23,9 @@ pro log_color_calc, data, data_log_norm, cb_ticks, cb_ticknames, color_range, n_
     color_profile = 'log_cut'
   endif
   
+  if color_profile eq 'log_cut' and min(data_range) le 0 then $
+    message, 'data_range values must be > 0 for log_cut color profiles'
+
   color_range = [0, 255]
   if n_elements(missing_value) ne 0 then begin
     wh_missing = where(data eq missing_value, count_missing)
