@@ -23,8 +23,16 @@ pro log_color_calc, data, data_log_norm, cb_ticks, cb_ticknames, color_range, n_
     color_profile = 'log_cut'
   endif
   
-  if color_profile eq 'log_cut' and min(data_range) le 0 then $
-    message, 'data_range values must be > 0 for log_cut color profiles'
+  wh_pos = where(data gt 0d, count_pos)
+  if color_profile eq 'log_cut' and min(data_range) le 0 then begin
+    if no_input_data_range and max(data_range) gt 0 then begin
+      print, "WARNING: log_cut color profile, data_range not set and minimum " $
+        + "data is negative. Setting data_range to range of positive data"
+      data_range = minmax(data[wh_pos])
+    endif else if no_input_data_range then begin
+      message, 'log_cut color profile, data_range not set, all data is <= 0'
+    endif else message, 'data_range values must be > 0 for log_cut color profiles'
+  endif
 
   color_range = [0, 255]
   if n_elements(missing_value) ne 0 then begin
@@ -37,7 +45,6 @@ pro log_color_calc, data, data_log_norm, cb_ticks, cb_ticknames, color_range, n_
   n_colors = color_range[1] - color_range[0] + 1
   data_n_colors = data_color_range[1] - data_color_range[0] + 1
   
-  wh_pos = where(data gt 0d, count_pos)
   if count_pos gt 0 then min_pos = min(data[wh_pos]) else if data_range[0] gt 0 then min_pos = data_range[0] else $
     if data_range[1] gt 0 then min_pos = data_range[1]/10d else min_pos = 0.01d
   wh_neg = where(data lt 0d, count_neg)
